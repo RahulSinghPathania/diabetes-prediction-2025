@@ -46,10 +46,10 @@ st.sidebar.title("⚙️ Patient Information")
 
 age = st.sidebar.slider('Age', 21, 100, 30)
 pregnancies = st.sidebar.number_input('Pregnancies( 0 for Male)', 0, 5, 0)
-glucose = st.sidebar.slider('Glucose (mg/dL)', 0, 200, 120)
-bp = st.sidebar.slider('Blood Pressure (mm Hg)', 0, 130, 70)
+glucose = st.sidebar.slider('Glucose (mg/dL)', 0, 300, 120)
+bp = st.sidebar.slider('Blood Pressure (mm Hg)', 0, 150, 70)
 skin = st.sidebar.slider('Skin Thickness (mm)', 0, 50, 20)
-insulin = st.sidebar.slider('Insulin (mu U/ml)', 0, 500, 80)
+insulin = st.sidebar.slider('Insulin (mu U/ml)', 0, 900, 80)
 bmi = st.sidebar.number_input('BMI', 10.0, 70.0, 25.0, 0.1)
 dpf = st.sidebar.slider('Diabetes Pedigree Function', 0.0, 2.5, 0.5, 0.01)
 
