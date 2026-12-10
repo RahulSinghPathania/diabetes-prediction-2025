@@ -69,36 +69,6 @@ Dataset size: 768 records
 
 The training script evaluates the model using accuracy and balanced accuracy, along with five-fold cross-validation.
 
-📂 Project Structure
-text
-diabetes-prediction-2025/
-│
-├── .streamlit/
-│   └── config.toml
-│
-├── app.py
-│   └── Streamlit web application
-│
-├── train_model.py
-│   └── Machine Learning training script
-│
-├── diabetes.csv
-│   └── Dataset
-│
-├── diabetes_model.pkl
-│   └── Trained Random Forest model
-│
-├── diabetes-Prediction.ipynb
-│   └── Exploratory data analysis and experiments
-│
-├── requirements.txt
-│   └── Project dependencies
-│
-└── README.md
-    └── Project documentation
-
-🚀 Getting Started
-
 Follow these instructions to run the project locally.
 
 1. Clone the Repository
