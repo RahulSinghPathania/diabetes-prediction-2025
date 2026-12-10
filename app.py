@@ -18,6 +18,17 @@ FEATURE_NAMES = [
     "Age",
 ]
 
+TRAINING_RANGES = {
+    "Pregnancies": (0, 17),
+    "Glucose": (0, 199),
+    "BloodPressure": (0, 122),
+    "SkinThickness": (0, 99),
+    "Insulin": (0, 846),
+    "BMI": (0, 67.1),
+    "DiabetesPedigreeFunction": (0.078, 2.42),
+    "Age": (21, 81),
+}
+
 st.set_page_config(
     page_title="Diabetes Prediction",
     page_icon="🏥",
@@ -40,6 +51,11 @@ def load_model():
 
 st.title("🏥 Diabetes Prediction System")
 st.markdown("### AI-Powered Risk Assessment Tool")
+st.caption(
+    "The model uses a 768-record Pima diabetes dataset (women aged 21+). "
+    "Its mean 5-fold cross-validation accuracy was about 77%; this is not "
+    "clinical validation and may not generalize to other populations."
+)
 
 try:
     model = load_model()
@@ -62,10 +78,31 @@ bmi = st.sidebar.number_input("BMI", 10.0, 70.0, 25.0, 0.1)
 dpf = st.sidebar.slider("Diabetes Pedigree Function", 0.0, 2.5, 0.5, 0.01)
 
 st.sidebar.markdown("---")
-predict_btn = st.sidebar.button("🔮 Predict", type="primary", use_container_width=True)
+predict_btn = st.sidebar.button("🔮 Predict", type="primary", width="stretch")
 
 if predict_btn:
-    input_data = np.array([[pregnancies, glucose, bp, skin, insulin, bmi, dpf, age]])
+    patient_values = {
+        "Pregnancies": pregnancies,
+        "Glucose": glucose,
+        "BloodPressure": bp,
+        "SkinThickness": skin,
+        "Insulin": insulin,
+        "BMI": bmi,
+        "DiabetesPedigreeFunction": dpf,
+        "Age": age,
+    }
+    out_of_range = [
+        name
+        for name, value in patient_values.items()
+        if not TRAINING_RANGES[name][0] <= value <= TRAINING_RANGES[name][1]
+    ]
+    if out_of_range:
+        st.sidebar.warning(
+            "One or more values are outside the training data's observed range. "
+            "Predictions may be less reliable."
+        )
+
+    input_data = np.array([[patient_values[name] for name in FEATURE_NAMES]])
 
     try:
         prediction = int(model.predict(input_data)[0])
@@ -86,26 +123,23 @@ if predict_btn:
 
     with col1:
         if prediction == 0:
-            if prob_positive < 30:
-                st.success("### ✅ LOW RISK - Not Diabetic")
-            else:
-                st.warning("### ⚠️ MODERATE RISK - Not Diabetic")
+            st.info(
+                "### The model did not flag elevated risk. "
+                "This does not rule out diabetes."
+            )
         else:
-            if prob_positive > 70:
-                st.error("### 🔴 HIGH RISK - Diabetic")
-            else:
-                st.warning("### ⚠️ MODERATE RISK - Diabetic")
+            st.warning("### The model flagged elevated risk; this is not a diagnosis.")
 
-        st.subheader("Probability Breakdown")
+        st.subheader("Model Score Breakdown (not calibrated probabilities)")
         pcol1, pcol2 = st.columns(2)
-        pcol1.metric("Non-Diabetic", f"{prob_negative:.1f}%")
-        pcol2.metric("Diabetic", f"{prob_positive:.1f}%")
+        pcol1.metric("Negative-class score", f"{prob_negative:.1f}%")
+        pcol2.metric("Positive-class score", f"{prob_positive:.1f}%")
 
     with col2:
         fig = go.Figure(go.Indicator(
             mode="gauge+number",
             value=prob_positive,
-            title={"text": "Risk Level"},
+            title={"text": "Positive-class model score"},
             number={"suffix": "%"},
             gauge={
                 "axis": {"range": [0, 100]},
@@ -123,7 +157,7 @@ if predict_btn:
             },
         ))
         fig.update_layout(height=300, margin=dict(l=20, r=20, t=50, b=20))
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
 
     st.markdown("---")
     st.subheader("⚠️ Risk Factor Analysis")
@@ -133,7 +167,7 @@ if predict_btn:
 
     if glucose > 125:
         risk_factors.append("🔴 High Glucose Level (>125 mg/dL)")
-    elif glucose < 100:
+    elif 0 < glucose < 100:
         positive_factors.append("🟢 Normal Glucose Level")
 
     if bmi > 30:
@@ -166,20 +200,15 @@ if predict_btn:
     st.subheader("💡 Recommendations")
 
     if prediction == 1:
-        st.error("""
-        **Important Actions:**
-        - Consult a healthcare professional immediately
-        - Get comprehensive diabetes screening
-        - Monitor blood glucose regularly
-        - Consider lifestyle modifications
+        st.info("""
+        **Suggested next step:**
+        - Discuss the result with a healthcare professional and ask whether
+          confirmatory testing is appropriate.
         """)
     else:
-        st.success("""
-        **Maintain Healthy Practices:**
-        - Regular health check-ups
-        - Balanced diet
-        - Exercise regularly (30+ min daily)
-        - Monitor weight and BMI
+        st.info("""
+        **The model cannot rule out diabetes.** If you have symptoms or concerns,
+        contact a healthcare professional regardless of this result.
         """)
 
     st.markdown("---")
