@@ -37,9 +37,105 @@ st.set_page_config(
 
 st.markdown("""
     <style>
-    .main {padding: 0rem 1rem;}
-    .stAlert {padding: 1rem; border-radius: 0.5rem;}
-    h1 {color: #1f77b4; padding-bottom: 1rem;}
+    [data-testid="stAppViewContainer"] {
+        background: #F4F8FB;
+    }
+    [data-testid="stHeader"] {
+        background: rgba(244, 248, 251, 0.9);
+    }
+    [data-testid="stSidebar"] {
+        background: linear-gradient(180deg, #E6F2F3 0%, #F4F8FB 100%);
+        border-right: 1px solid #D8E5EB;
+    }
+    .block-container {
+        max-width: 1400px;
+        padding: 2rem 2rem 3rem;
+    }
+    .hero {
+        position: relative;
+        overflow: hidden;
+        margin: 0.25rem 0 1.5rem;
+        padding: 2rem 2.25rem;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        border-radius: 22px;
+        background: linear-gradient(115deg, #0F766E 0%, #155E75 58%, #164E63 100%);
+        box-shadow: 0 14px 34px rgba(15, 72, 83, 0.16);
+    }
+    .hero::after {
+        position: absolute;
+        top: -95px;
+        right: -55px;
+        width: 260px;
+        height: 260px;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.06);
+        content: "";
+    }
+    .hero-kicker {
+        margin-bottom: 0.5rem;
+        color: #B8F3E7;
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+    }
+    .hero h1 {
+        margin: 0;
+        padding: 0;
+        color: #FFFFFF;
+        font-size: clamp(2rem, 4vw, 3rem);
+        line-height: 1.12;
+    }
+    .hero p {
+        max-width: 760px;
+        margin: 0.75rem 0 0;
+        color: #E0F2F1;
+        font-size: 1.05rem;
+        line-height: 1.6;
+    }
+    h1, h2, h3 {
+        color: #16324F;
+    }
+    h1 {
+        padding-bottom: 0.5rem;
+        font-weight: 700;
+    }
+    [data-testid="stMetric"] {
+        background: #FFFFFF;
+        border: 1px solid #D8E5EB;
+        border-radius: 14px;
+        padding: 1rem;
+        box-shadow: 0 5px 16px rgba(22, 50, 79, 0.05);
+    }
+    [data-testid="stMetricValue"] {
+        color: #0F766E;
+        font-weight: 700;
+    }
+    [data-testid="stAlert"] {
+        border-radius: 12px;
+        border: 1px solid rgba(15, 118, 110, 0.12);
+    }
+    .stButton > button {
+        border-radius: 10px;
+        font-weight: 600;
+        transition: box-shadow 150ms ease, transform 150ms ease;
+    }
+    .stButton > button[kind="primary"] {
+        border: 0;
+        background: linear-gradient(100deg, #0F766E, #0D9488);
+        box-shadow: 0 5px 14px rgba(15, 118, 110, 0.2);
+    }
+    .stButton > button[kind="primary"]:hover {
+        box-shadow: 0 8px 18px rgba(15, 118, 110, 0.28);
+        transform: translateY(-1px);
+    }
+    [data-testid="stPlotlyChart"] {
+        background: #FFFFFF;
+        border: 1px solid #D8E5EB;
+        border-radius: 16px;
+        padding: 0.5rem;
+    }
     </style>
     """, unsafe_allow_html=True)
 
@@ -49,8 +145,17 @@ def load_model():
     return joblib.load(MODEL_PATH)
 
 
-st.title("🏥 Diabetes Prediction System")
-st.markdown("### AI-Powered Risk Assessment Tool")
+st.markdown(
+    """
+    <section class="hero">
+        <div class="hero-kicker">Health insights · educational tool</div>
+        <h1>Understand your diabetes risk</h1>
+        <p>Explore a model-based estimate from the measurements you provide.
+        Use it as a conversation starter—not a diagnosis.</p>
+    </section>
+    """,
+    unsafe_allow_html=True,
+)
 st.caption(
     "The model uses a 768-record Pima diabetes dataset (women aged 21+). "
     "Its mean 5-fold cross-validation accuracy was about 77%; this is not "
