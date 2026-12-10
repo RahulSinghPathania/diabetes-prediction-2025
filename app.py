@@ -1,8 +1,8 @@
 from pathlib import Path
 
 import streamlit as st
-import numpy as np
 import joblib
+import pandas as pd
 import plotly.graph_objects as go
 
 MODEL_PATH = Path(__file__).resolve().parent / "diabetes_model.pkl"
@@ -102,7 +102,7 @@ if predict_btn:
             "Predictions may be less reliable."
         )
 
-    input_data = np.array([[patient_values[name] for name in FEATURE_NAMES]])
+    input_data = pd.DataFrame([patient_values], columns=FEATURE_NAMES)
 
     try:
         prediction = int(model.predict(input_data)[0])
