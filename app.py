@@ -37,6 +37,24 @@ st.set_page_config(
 
 st.markdown("""
     <style>
+    @keyframes slide-in {
+        from {
+            opacity: 0;
+            transform: translateY(12px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    @keyframes soft-float {
+        0%, 100% {
+            transform: translateY(0);
+        }
+        50% {
+            transform: translateY(12px);
+        }
+    }
     [data-testid="stAppViewContainer"] {
         background: #F4F8FB;
     }
@@ -60,6 +78,7 @@ st.markdown("""
         border-radius: 22px;
         background: linear-gradient(115deg, #0F766E 0%, #155E75 58%, #164E63 100%);
         box-shadow: 0 14px 34px rgba(15, 72, 83, 0.16);
+        animation: slide-in 600ms ease-out both;
     }
     .hero::after {
         position: absolute;
@@ -71,6 +90,7 @@ st.markdown("""
         border-radius: 50%;
         background: rgba(255, 255, 255, 0.06);
         content: "";
+        animation: soft-float 9s ease-in-out infinite;
     }
     .hero-kicker {
         margin-bottom: 0.5rem;
@@ -107,6 +127,13 @@ st.markdown("""
         border-radius: 14px;
         padding: 1rem;
         box-shadow: 0 5px 16px rgba(22, 50, 79, 0.05);
+        animation: slide-in 500ms ease-out both;
+        transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+    }
+    [data-testid="stMetric"]:hover {
+        border-color: #9ACFC9;
+        box-shadow: 0 10px 24px rgba(22, 50, 79, 0.09);
+        transform: translateY(-3px);
     }
     [data-testid="stMetricValue"] {
         color: #0F766E;
@@ -135,6 +162,17 @@ st.markdown("""
         border: 1px solid #D8E5EB;
         border-radius: 16px;
         padding: 0.5rem;
+        animation: slide-in 650ms ease-out both;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            scroll-behavior: auto !important;
+            transition-duration: 0.01ms !important;
+        }
     }
     </style>
     """, unsafe_allow_html=True)
@@ -148,18 +186,18 @@ def load_model():
 st.markdown(
     """
     <section class="hero">
-        <div class="hero-kicker">Health insights · educational tool</div>
-        <h1>Understand your diabetes risk</h1>
-        <p>Explore a model-based estimate from the measurements you provide.
-        Use it as a conversation starter—not a diagnosis.</p>
+        <div class="hero-kicker">A simple health check-in</div>
+        <h1>Check your diabetes risk</h1>
+        <p>Enter your health details to see what this model predicts.
+        This result is for learning only—not a diagnosis.</p>
     </section>
     """,
     unsafe_allow_html=True,
 )
 st.caption(
-    "The model uses a 768-record Pima diabetes dataset (women aged 21+). "
-    "Its mean 5-fold cross-validation accuracy was about 77%; this is not "
-    "clinical validation and may not generalize to other populations."
+    "This model learned from 768 records of women aged 21 and older. In testing, "
+    "it was right about 77 times out of 100. It has not been tested for medical "
+    "use and may work differently for other people."
 )
 
 try:
@@ -169,21 +207,28 @@ except Exception as exc:
     st.code(f"{type(exc).__name__}: {exc}")
     st.stop()
 
-st.sidebar.title("⚙️ Patient Information")
-st.sidebar.subheader("Demographics")
+st.sidebar.title("⚙️ Your details")
+st.sidebar.subheader("About you")
 age = st.sidebar.slider("Age", 21, 100, 30)
-pregnancies = st.sidebar.number_input("Pregnancies", 0, 20, 0)
+pregnancies = st.sidebar.number_input("Number of pregnancies", 0, 20, 0)
 
-st.sidebar.subheader("Medical Measurements")
-glucose = st.sidebar.slider("Glucose (mg/dL)", 0, 200, 120)
-bp = st.sidebar.slider("Blood Pressure (mm Hg)", 0, 130, 70)
-skin = st.sidebar.slider("Skin Thickness (mm)", 0, 100, 20)
-insulin = st.sidebar.slider("Insulin (mu U/ml)", 0, 900, 80)
-bmi = st.sidebar.number_input("BMI", 10.0, 70.0, 25.0, 0.1)
-dpf = st.sidebar.slider("Diabetes Pedigree Function", 0.0, 2.5, 0.5, 0.01)
+st.sidebar.subheader("Health measurements")
+glucose = st.sidebar.slider("Blood sugar (mg/dL)", 0, 200, 120)
+bp = st.sidebar.slider("Blood pressure (mm Hg)", 0, 130, 70)
+skin = st.sidebar.slider("Skin thickness (mm)", 0, 100, 20)
+insulin = st.sidebar.slider("Insulin level (µU/mL)", 0, 900, 80)
+bmi = st.sidebar.number_input("BMI (body mass index)", 10.0, 70.0, 25.0, 0.1)
+dpf = st.sidebar.slider(
+    "Family history score",
+    0.0,
+    2.5,
+    0.5,
+    0.01,
+    help="A score linked to family history of diabetes in the training data.",
+)
 
 st.sidebar.markdown("---")
-predict_btn = st.sidebar.button("🔮 Predict", type="primary", width="stretch")
+predict_btn = st.sidebar.button("🔮 Check my result", type="primary", width="stretch")
 
 if predict_btn:
     patient_values = {
@@ -203,8 +248,8 @@ if predict_btn:
     ]
     if out_of_range:
         st.sidebar.warning(
-            "One or more values are outside the training data's observed range. "
-            "Predictions may be less reliable."
+            "Some values are outside the range this model learned from. "
+            "The result may be less reliable."
         )
 
     input_data = pd.DataFrame([patient_values], columns=FEATURE_NAMES)
@@ -222,29 +267,30 @@ if predict_btn:
         st.stop()
 
     st.markdown("---")
-    st.header("🎯 Prediction Results")
+    st.header("🎯 Your result")
 
     col1, col2 = st.columns([2, 1])
 
     with col1:
         if prediction == 0:
             st.info(
-                "### The model did not flag elevated risk. "
-                "This does not rule out diabetes."
+                "### The model did not flag higher risk. "
+                "It can still miss cases."
             )
         else:
-            st.warning("### The model flagged elevated risk; this is not a diagnosis.")
+            st.warning("### The model found signs linked to higher risk.")
 
-        st.subheader("Model Score Breakdown (not calibrated probabilities)")
+        st.subheader("How the model scored your answers")
         pcol1, pcol2 = st.columns(2)
-        pcol1.metric("Negative-class score", f"{prob_negative:.1f}%")
-        pcol2.metric("Positive-class score", f"{prob_positive:.1f}%")
+        pcol1.metric("Lower-risk score", f"{prob_negative:.1f}%")
+        pcol2.metric("Higher-risk score", f"{prob_positive:.1f}%")
+        st.caption("These are model scores, not medical probabilities.")
 
     with col2:
         fig = go.Figure(go.Indicator(
             mode="gauge+number",
             value=prob_positive,
-            title={"text": "Positive-class model score"},
+            title={"text": "Higher-risk model score"},
             number={"suffix": "%"},
             gauge={
                 "axis": {"range": [0, 100]},
@@ -265,68 +311,66 @@ if predict_btn:
         st.plotly_chart(fig, width="stretch")
 
     st.markdown("---")
-    st.subheader("⚠️ Risk Factor Analysis")
+    st.subheader("⚠️ Health details to note")
 
     risk_factors = []
     positive_factors = []
 
     if glucose > 125:
-        risk_factors.append("🔴 High Glucose Level (>125 mg/dL)")
+        risk_factors.append("🔴 Blood sugar is above 125 mg/dL")
     elif 0 < glucose < 100:
         positive_factors.append("🟢 Normal Glucose Level")
 
     if bmi > 30:
-        risk_factors.append("🔴 High BMI - Obesity (>30)")
+        risk_factors.append("🔴 BMI is above 30")
     elif 18.5 <= bmi <= 24.9:
-        positive_factors.append("🟢 Healthy BMI (18.5-24.9)")
+        positive_factors.append("🟢 BMI is in the 18.5–24.9 range")
 
     if age > 45:
-        risk_factors.append("🟡 Age Factor (>45)")
+        risk_factors.append("🟡 Age is over 45")
 
     if bp > 80:
-        risk_factors.append("🔴 High Blood Pressure (>80 mm Hg)")
+        risk_factors.append("🔴 Blood pressure is above 80 mm Hg")
     elif 60 <= bp <= 80:
-        positive_factors.append("🟢 Normal Blood Pressure")
+        positive_factors.append("🟢 Blood pressure is in the 60–80 mm Hg range")
 
     if dpf > 0.5:
-        risk_factors.append("🟡 Higher Genetic Predisposition")
+        risk_factors.append("🟡 Family history score is higher")
 
     if risk_factors:
-        st.warning("**Identified Risk Factors:**")
+        st.warning("**Details linked with higher risk in this model:**")
         for factor in risk_factors:
             st.markdown(f"- {factor}")
 
     if positive_factors:
-        st.success("**Positive Health Indicators:**")
+        st.success("**Other health details:**")
         for factor in positive_factors:
             st.markdown(f"- {factor}")
 
     st.markdown("---")
-    st.subheader("💡 Recommendations")
+    st.subheader("💡 What to do next")
 
     if prediction == 1:
         st.info("""
-        **Suggested next step:**
-        - Discuss the result with a healthcare professional and ask whether
-          confirmatory testing is appropriate.
+        Ask a healthcare professional whether you should have a diabetes test.
+        This app cannot confirm a diagnosis.
         """)
     else:
         st.info("""
-        **The model cannot rule out diabetes.** If you have symptoms or concerns,
-        contact a healthcare professional regardless of this result.
+        A low score cannot rule out diabetes. If you have symptoms or concerns,
+        talk with a healthcare professional.
         """)
 
     st.markdown("---")
     st.warning("""
-    **⚠️ MEDICAL DISCLAIMER**
+    **⚠️ Important**
 
-    This prediction is for educational purposes only. It does NOT replace
-    professional medical advice. Always consult a qualified healthcare
-    professional for medical concerns.
+    This tool is for learning only. It cannot diagnose diabetes or replace
+    advice from a healthcare professional.
     """)
 else:
     st.markdown("---")
-    st.info("👈 Enter patient information in the sidebar and click **Predict**")
+    st.info("👈 Add your details on the left, then choose **Check my result**.")
 
     col1, col2, col3 = st.columns(3)
     col1.metric("Model Type", "Random Forest")
