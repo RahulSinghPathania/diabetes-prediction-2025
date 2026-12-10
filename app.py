@@ -1,7 +1,11 @@
+from pathlib import Path
+
 import streamlit as st
 import numpy as np
 import joblib
 import plotly.graph_objects as go
+
+MODEL_PATH = Path(__file__).resolve().parent / "diabetes_model.pkl"
 
 FEATURE_NAMES = [
     "Pregnancies",
@@ -31,7 +35,7 @@ st.markdown("""
 
 @st.cache_resource
 def load_model():
-    return joblib.load("diabetes_model.pkl")
+    return joblib.load(MODEL_PATH)
 
 
 st.title("🏥 Diabetes Prediction System")
@@ -67,7 +71,7 @@ if predict_btn:
         prediction = int(model.predict(input_data)[0])
         probability = model.predict_proba(input_data)[0]
 
-        classes = list(model.classes_) if hasattr(model, "classes") else [0, 1]
+        classes = list(model.classes_) if hasattr(model, "classes_") else [0, 1]
         prob_negative = probability[classes.index(0)] * 100 if 0 in classes else 0
         prob_positive = probability[classes.index(1)] * 100 if 1 in classes else 100
     except Exception as exc:
