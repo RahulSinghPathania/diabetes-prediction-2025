@@ -19,7 +19,7 @@ Built with ❤️ using Python, Scikit-learn, Streamlit & Data Science.
 
 ## 🌐 Live Demo
 
-🚀 **Live Application:** [Diabetes Prediction System](YOUR_STREAMLIT_APP_LINK_HERE)
+🚀 **Live Application:** [Diabetes Prediction System]([YOUR_STREAMLIT_APP_LINK_HERE](https://diabetes-prediction-2025.streamlit.app/))
 
 📂 **GitHub Repository:** [diabetes-prediction-2025](https://github.com/RahulSinghPathania/diabetes-prediction-2025)
 
